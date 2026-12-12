@@ -38,9 +38,9 @@ jobs:
     env:
       PROFILE: ${{ matrix.profile }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -49,7 +49,7 @@ jobs:
       - run: npm ci --omit=optional
 
       - name: Ripristina lo stato (offerte già viste, aziende, sorveglianza)
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .job-searcher
           key: job-searcher-state-${{ env.PROFILE }}-${{ github.run_id }}
@@ -96,14 +96,14 @@ jobs:
 
       - name: Salva lo stato (offerte già viste, aziende, sorveglianza)
         if: always() && hashFiles('.job-searcher/*.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .job-searcher
           key: job-searcher-state-${{ env.PROFILE }}-${{ github.run_id }}
 
       - name: Allega il report HTML
         if: always() && hashFiles('reports/*.html') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: report-${{ env.PROFILE }}
           path: reports/*.html
