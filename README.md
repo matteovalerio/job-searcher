@@ -220,7 +220,7 @@ Lo stesso vale sul tuo computer: con `-p grafico-milano --notify` il messaggio v
 
 **Da sapere:**
 - Se il repository è **pubblico**, i profili e i log delle esecuzioni sono visibili a tutti. I segreti restano nascosti; i profili contengono solo parole chiave e città, ma il blocco `candidate` creato da `profile new` riporta anche studi e anni di esperienza. Se preferisci, rendi il repository privato: per un uso come questo i minuti gratuiti di GitHub Actions bastano ampiamente.
-- GitHub sospende i workflow pianificati dei repository pubblici senza attività da 60 giorni e manda un'email; basta riattivarlo dalla scheda *Actions*.
+- GitHub sospende i workflow pianificati dei repository pubblici dopo 60 giorni senza commit. Per evitarlo il workflow ha un passaggio, «Tieni attiva la ricerca», che ogni giorno chiede a GitHub di riattivarlo (non crea commit). Se un giorno la ricerca risultasse comunque sospesa, GitHub manda un'email: basta riattivarla dalla scheda *Actions*.
 - Lo stesso comando funziona anche sul tuo computer, per esempio con cron: `node src/cli.js search -p <nome> --notify`. Le variabili vanno nel file `.env`; lì InfoJobs resta disponibile, a meno di usare `--no-browser`.
 
 ## Fonti incluse
