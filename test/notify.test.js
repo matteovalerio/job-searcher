@@ -178,13 +178,13 @@ test('Telegram: riprova dopo un errore di rete o un 429, non dopo un chat id sba
     () => reply(200, { ok: true }),
   );
   await sendTelegram(['ciao'], env, { wait });
-  assert.deepEqual(waits, [3000, 7000]);
+  assert.deepEqual(waits, [5000, 7000]);
 
-  // Sempre giù: dopo 4 tentativi si arrende, con la causa nel messaggio.
+  // Sempre giù: dopo 7 tentativi (circa 8 minuti) si arrende, con la causa nel messaggio.
   waits.length = 0;
-  answers.push(offline, offline, offline, offline);
-  await assert.rejects(sendTelegram(['ciao'], env, { wait }), /fetch failed \(ECONNRESET\) \(dopo 4 tentativi\)/);
-  assert.deepEqual(waits, [3000, 10000, 30000]);
+  answers.push(...Array(7).fill(offline));
+  await assert.rejects(sendTelegram(['ciao'], env, { wait }), /fetch failed \(ECONNRESET\) \(dopo 7 tentativi\)/);
+  assert.deepEqual(waits, [5000, 15000, 30000, 60000, 120000, 240000]);
 
   // Chat id sbagliato: inutile riprovare.
   waits.length = 0;
