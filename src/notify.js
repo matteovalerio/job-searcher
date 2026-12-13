@@ -165,8 +165,9 @@ export function splitTelegram(lines) {
 export { esc as escapeHtml };
 
 // Tentativi per ogni messaggio e attese tra uno e l'altro: la rete dei server di GitHub ogni tanto cade per
-// qualche secondo ("fetch failed"), e Telegram con troppi messaggi risponde 429 dicendo quanto aspettare.
-const TELEGRAM_WAITS = [3000, 10000, 30000];
+// qualche secondo ("fetch failed"), Telegram a volte risponde 502 per qualche minuto e con troppi messaggi
+// risponde 429 dicendo quanto aspettare. In tutto si aspetta fino a circa 8 minuti.
+const TELEGRAM_WAITS = [5000, 15000, 30000, 60000, 120000, 240000];
 
 /** Spiega un errore di rete: "fetch failed" da solo non dice niente, la causa sì (ECONNRESET, timeout…). */
 const networkError = (err) => {
@@ -179,8 +180,8 @@ const networkError = (err) => {
 };
 
 /**
- * Manda i messaggi su Telegram. Gli errori di rete, le risposte 5xx e i 429 si riprovano (fino a 4 tentativi per
- * messaggio); gli altri errori (token o chat id sbagliati) no, perché riprovare non cambierebbe niente.
+ * Manda i messaggi su Telegram. Gli errori di rete, le risposte 5xx e i 429 si riprovano (fino a 7 tentativi per
+ * messaggio, in circa 8 minuti); gli altri errori (token o chat id sbagliati) no, perché riprovare non cambierebbe niente.
  */
 export async function sendTelegram(
   messages,
@@ -215,7 +216,7 @@ export async function sendTelegram(
       if (attempt >= TELEGRAM_WAITS.length) {
         throw new Error(`${problem} (dopo ${attempt + 1} tentativi)`);
       }
-      await wait(Math.min(retryAfter ?? TELEGRAM_WAITS[attempt], 60000));
+      await wait(Math.min(retryAfter ?? TELEGRAM_WAITS[attempt], 240000));
     }
   }
 }
